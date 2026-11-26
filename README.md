@@ -28,7 +28,7 @@ strata compile --project demo.strata --time 1920 --branch main --output build/19
 strata serve --project demo.strata
 ```
 
-Open the printed loopback URL in a browser. The local workbench opens the project itself: it lists project entities and sources, lets you select a branch and historical time, and shows compiled state records. It is read-only and does not render geometry or export the live project; use the CLI for compilation and export. A separately labeled synthetic demo is available at /demo.
+Open the printed loopback URL in a browser. The local workbench opens the project itself: it lists project entities and sources, lets you select a branch and historical time, and shows compiled state records and bounded historical assertion/support references for the selected branch and time. It is read-only and does not render geometry or export the live project; use the CLI for compilation and export. A separately labeled synthetic demo is available at /demo.
 
 ## Project Layout
 

@@ -26,12 +26,31 @@ function intervalLabel(interval) {
   return [interval?.start?.raw ?? "unknown", interval?.end?.raw ?? "unknown"].join(" to ");
 }
 
+function renderEvidence(evidence) {
+  const list = element("evidence");
+  list.replaceChildren();
+  if (!evidence || !Array.isArray(evidence.records) || !Number.isSafeInteger(evidence.total)) {
+    element("evidence-status").textContent = "Historical evidence references unavailable.";
+    return;
+  }
+  setList("evidence", evidence.records, (record) => {
+    const confidence = record.confidence === null ? "" : ` | Recorded confidence: ${record.confidence}`;
+    const uncertainty = record.uncertainty_recorded ? "Uncertainty recorded" : "Uncertainty not recorded";
+    const support = record.support.map((item) =>
+      `observation ${item.observation_id} (${item.review_state}); source ${item.source_id} (${item.title})`).join(" / ");
+    return `Assertion ${record.assertion_id} | entity ${record.entity_id} | ${record.decision} | ${intervalLabel(record.valid_time)} | ${uncertainty}${confidence} | Showing ${record.support.length} of ${record.support_total} support references: ${support || "No same-project support reference"}`;
+  }, "No explicit branch assertion decisions match this historical time.");
+  element("evidence-status").textContent = `Showing ${evidence.records.length} of ${evidence.total} historical assertion decision records`;
+}
+
 let requestNumber = 0;
 async function showSlice() {
   const request = ++requestNumber;
   const time = element("time").value.trim();
   const branch = element("branch").value;
   element("states").replaceChildren();
+  element("evidence").replaceChildren();
+  element("evidence-status").textContent = "Select a historical time to inspect evidence.";
   if (!time || time.toLowerCase() === "unknown") {
     element("scene-status").textContent = "Enter a known historical time to inspect a slice.";
     return;
@@ -46,9 +65,11 @@ async function showSlice() {
       ({ entity, state }) => `${entity.canonical_name} / ${entity.entity_type} | ${state.geometry_class} | ${intervalLabel(state.valid_time)} | state ${state.state_id}`,
       "No compiled state records for this time and branch.");
     element("scene-status").textContent = `Showing ${scene.records.length} of ${scene.total} compiled state records for ${scene.time} / ${scene.branch}`;
+    renderEvidence(scene.evidence);
   } catch (_error) {
     if (request !== requestNumber) return;
     element("states").replaceChildren();
+    renderEvidence(null);
     element("scene-status").textContent = "Time slice unavailable. Check the date expression or local project connection.";
   }
 }

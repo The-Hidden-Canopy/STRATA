@@ -12,10 +12,12 @@ from urllib.parse import parse_qs, urlparse
 from .compiler import SceneCompiler
 from .project import StrataProject
 from .storage.sqlite import NotFoundError
-from .temporal import HistoricalDate
+from .temporal import HistoricalDate, contains
 
 FRONTEND_ROOT = Path(__file__).with_name("frontend")
 SUMMARY_LIMIT = 500
+EVIDENCE_LIMIT = 100
+SUPPORT_LIMIT = 5
 
 
 def _text(value: object, limit: int = 256) -> str:
@@ -25,6 +27,37 @@ def _text(value: object, limit: int = 256) -> str:
 def _rows(records: list, project_row) -> dict:
     return {"records": [project_row(record) for record in records[:SUMMARY_LIMIT]], "total": len(records)}
 
+
+def _evidence_summary(project: StrataProject, when: str, branch: str) -> dict:
+    """Read the branch's explicit assertion decisions; do not imply state resolution."""
+    db = project.db
+    branch_row = db.branch_by_name(project.project_id, branch)
+    decisions = {row["assertion_id"]: row["decision"] for row in db.list_branch_assertions(branch_row["branch_id"])}
+    assertions = [
+        row for row in db.list_assertions(project.project_id)
+        if row["assertion_id"] in decisions and contains(row["valid_time"], when)
+    ]
+    records = []
+    for assertion in assertions[:EVIDENCE_LIMIT]:
+        support = db.assertion_support_summary(project.project_id, assertion["assertion_id"], SUPPORT_LIMIT)
+        uncertainty = assertion.get("uncertainty") or {}
+        confidence = uncertainty.get("confidence") if isinstance(uncertainty, dict) else None
+        if type(confidence) not in (int, float) or not 0 <= confidence <= 1:
+            confidence = None
+        validity = assertion.get("valid_time") or {}
+        records.append({
+            "assertion_id": _text(assertion["assertion_id"]),
+            "entity_id": _text(assertion["entity_id"]),
+            "decision": _text(decisions[assertion["assertion_id"]]),
+            "valid_time": {edge: {"raw": _text((validity.get(edge) or {}).get("raw", "unknown"), 64)}
+                           for edge in ("start", "end")},
+            "uncertainty_recorded": bool(uncertainty),
+            "confidence": confidence,
+            "support_total": support["total"],
+            "support": [{key: _text(row.get(key)) for key in ("observation_id", "review_state", "source_id", "title")}
+                        for row in support["records"]],
+        })
+    return {"records": records, "total": len(assertions)}
 
 def serve(project: StrataProject, host: str = "127.0.0.1", port: int = 8766) -> ThreadingHTTPServer:
     if host == "localhost":
@@ -130,6 +163,10 @@ def serve(project: StrataProject, host: str = "127.0.0.1", port: int = 8766) -> 
                         }
                     result = _rows(scene["entities"], state_summary)
                     result.update({"time": when, "branch": branch})
+                    try:
+                        result["evidence"] = _evidence_summary(project, when, branch)
+                    except (ValueError, OverflowError, NotFoundError):
+                        result["evidence"] = None
                     return self.reply(200, result)
                 return self.reply(200, scene)
             return self.reply(404, {"error": "not_found"})

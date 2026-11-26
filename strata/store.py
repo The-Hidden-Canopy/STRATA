@@ -186,6 +186,24 @@ class StrataDatabase(SQLiteStore):
             rows = self.conn.execute("SELECT * FROM strata_assertion WHERE project_id=? ORDER BY created_at, assertion_id", (project_id,))
         return [_row(row) for row in rows]
 
+    def assertion_support_summary(self, project_id: str, assertion_id: str, limit: int = 5) -> dict[str, Any]:
+        """Return only explicit same-project support references, never source or observation content."""
+        relation = """
+            FROM strata_assertion_support link
+            JOIN strata_assertion a ON a.assertion_id = link.assertion_id
+            JOIN strata_observation o ON o.observation_id = link.observation_id
+            JOIN strata_source s ON s.source_id = o.source_id
+            WHERE a.project_id = ? AND o.project_id = ? AND s.project_id = ?
+              AND a.assertion_id = ?
+        """
+        args = (project_id, project_id, project_id, assertion_id)
+        total = self.conn.execute("SELECT COUNT(*) " + relation, args).fetchone()[0]
+        rows = self.conn.execute(
+            "SELECT o.observation_id, o.review_state, s.source_id, s.title " + relation
+            + " ORDER BY o.observation_id LIMIT ?", (*args, limit)
+        )
+        return {"records": [dict(row) for row in rows], "total": total}
+
     def assertions_at(self, project_id: str, when: str, branch_id: str) -> list[dict[str, Any]]:
         accepted = {item["assertion_id"] for item in self.list_branch_assertions(branch_id, "accepted")}
         return [item for item in self.list_assertions(project_id) if item["assertion_id"] in accepted and contains(item["valid_time"], when)]
