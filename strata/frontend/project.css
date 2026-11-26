@@ -1,0 +1,10 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 0; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; border-bottom: 1px solid GrayText; padding: 1rem; }
+header a { margin-inline-start: auto; }
+main { max-width: 68rem; margin: auto; padding: 1rem; }
+form { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
+label { display: grid; gap: .35rem; }
+input, select, button { font: inherit; padding: .5rem; }
+li { margin-block: .75rem; overflow-wrap: anywhere; }
+small { font-weight: normal; }

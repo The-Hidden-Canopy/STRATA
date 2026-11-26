@@ -52,7 +52,7 @@ class SQLiteStore:
         self.readonly = readonly
         self.dirty = False
         if readonly:
-            uri = f"file:{self.path.resolve().as_posix()}?mode=ro"
+            uri = f"{self.path.resolve().as_uri()}?mode=ro"
             self.conn = sqlite3.connect(uri, uri=True, check_same_thread=False)
         else:
             self.path.parent.mkdir(parents=True, exist_ok=True)

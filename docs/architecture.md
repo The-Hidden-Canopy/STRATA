@@ -27,9 +27,7 @@ metadata, entities, sources, branches, scene compilation, and integrity
 diagnostics. Project archives retain the complete portable directory form,
 including the manifest, SQLite metadata, and content-addressed blobs.
 
-The web server binds to `127.0.0.1` by default. It is intentionally not a
-remote multi-user service; operators must add an authenticated boundary before
-binding it to a non-loopback interface.
+The web server listens on IPv4 loopback only. It is intentionally not a remote multi-user service. Workbench summary requests project only bounded metadata; full local API views remain available.
 
 ## Spatial-temporal core
 

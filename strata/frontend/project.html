@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STRATA - Spatial evidence workbench</title>
+  <link rel="stylesheet" href="/static/project.css">
+</head>
+<body>
+  <header><strong>STRATA</strong><span>Spatial evidence workbench</span><a href="/demo">Open synthetic demo</a></header>
+  <main>
+    <p id="status" role="status" aria-live="polite">Loading local project...</p>
+    <section id="project" hidden>
+      <h1 id="title"></h1><p id="description"></p><p id="counts"></p>
+      <p>Read-only project records. This view does not render geometry or modify evidence.</p>
+      <form id="query">
+        <label>Historical time <input id="time" required maxlength="64" placeholder="1920 or 1920-01-01"></label>
+        <label>Branch <select id="branch" required></select></label>
+        <button type="submit">View time slice</button>
+      </form>
+      <p id="scene-status" role="status" aria-live="polite"></p>
+      <h2>Compiled state records</h2>
+      <p>Records reflect the compiler's selected time and branch; they are not necessarily established historical facts.</p>
+      <ul id="states"></ul>
+      <h2>Project entity index</h2><ul id="entities"></ul>
+      <h2>Project sources <small>(not necessarily linked to this time slice)</small></h2><ul id="sources"></ul>
+    </section>
+  </main>
+  <script src="/static/project.js"></script>
+</body>
+</html>

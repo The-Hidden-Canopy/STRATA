@@ -54,7 +54,7 @@ def _database_hash(path: Path) -> str:
         return "missing"
     with tempfile.TemporaryDirectory(prefix="strata-hash-") as directory:
         copy = Path(directory) / "project.db"
-        source = sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro", uri=True)
+        source = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
         destination = sqlite3.connect(copy)
         try:
             source.backup(destination)
