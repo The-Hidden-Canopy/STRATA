@@ -76,3 +76,7 @@ ctest --test-dir build/cmake -C Release --output-on-failure
 ```
 
 See [docs/architecture.md](docs/architecture.md) for the storage and reconstruction model. The repository-aligned engineering plan is the roadmap for migrations, native-core work, geometry, evidence registration, and renderer interoperability.
+
+## Download availability
+
+Official Hidden Canopy catalog: [Current download availability](https://thehiddencanopy.com/downloads.html#strata). Source/build instructions above remain the reference for this repository.
