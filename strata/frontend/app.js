@@ -2,7 +2,7 @@ const dates = [
   { label: "1880", detail: "01 Jan 1880", value: "1880-01-01", year: 1880 },
   { label: "1920", detail: "01 Jan 1920", value: "1920-01-01", year: 1920 },
   { label: "1970", detail: "01 Jan 1970", value: "1970-01-01", year: 1970 },
-  { label: "Today", detail: "28 Sep 2026", value: "2026-09-28", year: 2026 },
+  { label: "2026", detail: "28 Sep 2026", value: "2026-09-28", year: 2026 },
 ];
 
 const sources = [
@@ -361,22 +361,24 @@ function addBranch(name) {
   appState.branch = id;
   $("#branch-dialog").close();
   updateApp();
-  showToast(`Created ${id}`);
+  showToast(`Created demo branch ${id} for this session only`, "info");
 }
 
 async function checkApi() {
   try {
     const response = await fetch("/api/v1/project", { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error("API unavailable");
-    $(".sync-status").innerHTML = `<span class="status-dot online"></span><span id="sync-label">Local project</span>`;
+    $(".sync-status").innerHTML = `<span class="status-dot online"></span><span id="sync-label">Demo data · project API connected</span>`;
   } catch (_error) {
-    $(".sync-status").innerHTML = `<span class="status-dot"></span><span id="sync-label">Demo data</span>`;
+    $(".sync-status").innerHTML = `<span class="status-dot"></span><span id="sync-label">Demo data · API unavailable</span>`;
   }
 }
 
 function downloadScene() {
   const payload = {
-    format: "strata-ui-export",
+    format: "strata-ui-demo-export",
+    synthetic_demo: true,
+    note: "Synthetic demonstration data only; not the opened STRATA project.",
     generated_at: new Date().toISOString(),
     branch: appState.branch,
     time: currentDate().value,
@@ -386,10 +388,10 @@ function downloadScene() {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = `strata-${appState.branch}-${currentDate().year}.json`;
+  link.download = `strata-demo-${appState.branch}-${currentDate().year}.json`;
   link.click();
   URL.revokeObjectURL(link.href);
-  showToast("Scene export downloaded");
+  showToast("Synthetic demo JSON downloaded; this is not your project", "info");
 }
 
 function init() {
