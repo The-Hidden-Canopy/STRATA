@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ipaddress
 import json
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
@@ -11,6 +12,7 @@ from urllib.parse import parse_qs, urlparse
 
 from .compiler import SceneCompiler
 from .project import StrataProject
+from .release_status import VerifiedReleaseProvider, project_update_status, runtime_platform, runtime_version
 from .storage.sqlite import NotFoundError
 from .temporal import HistoricalDate, contains
 
@@ -59,7 +61,7 @@ def _evidence_summary(project: StrataProject, when: str, branch: str) -> dict:
         })
     return {"records": records, "total": len(assertions)}
 
-def serve(project: StrataProject, host: str = "127.0.0.1", port: int = 8766) -> ThreadingHTTPServer:
+def serve(project: StrataProject, host: str = "127.0.0.1", port: int = 8766, *, release_status_provider: VerifiedReleaseProvider | None = None) -> ThreadingHTTPServer:
     if host == "localhost":
         host = "127.0.0.1"
     if not ipaddress.IPv4Address(host).is_loopback:
@@ -69,11 +71,13 @@ def serve(project: StrataProject, host: str = "127.0.0.1", port: int = 8766) -> 
         def log_message(self, format: str, *args: object) -> None:
             return
 
-        def reply(self, status: int, value: object, content_type: str = "application/json") -> None:
+        def reply(self, status: int, value: object, content_type: str = "application/json", *, no_store: bool = False) -> None:
             body = value if isinstance(value, bytes) else json.dumps(value, indent=2, sort_keys=True).encode()
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
+            if no_store:
+                self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
 
@@ -88,6 +92,7 @@ def serve(project: StrataProject, host: str = "127.0.0.1", port: int = 8766) -> 
                 ".css": "text/css; charset=utf-8",
                 ".js": "text/javascript; charset=utf-8",
                 ".json": "application/json",
+                ".png": "image/png",
             }.get(requested.suffix.lower(), "application/octet-stream")
             return self.reply(200, requested.read_bytes(), content_type)
 
@@ -99,6 +104,9 @@ def serve(project: StrataProject, host: str = "127.0.0.1", port: int = 8766) -> 
                 return self.static_file("index.html")
             if parsed.path.startswith("/static/"):
                 return self.static_file(parsed.path.removeprefix("/static/"))
+            if parsed.path == "/api/v1/update-status":
+                return self.reply(200, project_update_status(release_status_provider, runtime_version(),
+                    runtime_platform(), datetime.now(timezone.utc)), no_store=True)
             query = parse_qs(parsed.query, keep_blank_values=True)
             summary = query.get("view") == ["summary"]
             if parsed.path == "/api/v1/project":

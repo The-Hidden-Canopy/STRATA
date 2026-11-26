@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 import threading
@@ -60,6 +61,15 @@ class ProjectWorkbenchTests(unittest.TestCase):
                         return response.read().decode("utf-8")
                 try:
                     self.assertIn("/static/project.js", get("/"))
+                    self.assertIn('src="/static/strata-icon.png"', get("/"))
+                    self.assertIn('src="/static/strata-icon.png"', get("/demo"))
+                    self.assertIn('rel="icon" type="image/png" href="/static/strata-icon.png"', get("/"))
+                    with urllib.request.urlopen(base + "/static/strata-icon.png", timeout=3) as response:
+                        self.assertEqual(response.headers["Content-Type"], "image/png")
+                        self.assertEqual(hashlib.sha256(response.read()).hexdigest(), "b7f2499dbbb9690cadf5d0bfb76be11a2b9d65cb3dc6f18512d75bf9cce6f25b")
+                    with urllib.request.urlopen(base + "/api/v1/update-status", timeout=3) as response:
+                        self.assertEqual(response.headers["Cache-Control"], "no-store")
+                        self.assertEqual(json.loads(response.read())["status"], "unknown")
                     self.assertNotIn("Old Town", get("/"))
                     self.assertIn("/static/app.js", get("/demo"))
                     self.assertEqual(json.loads(get("/api/v1/project"))["project"]["title"], "Synthetic Library")

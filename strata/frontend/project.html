@@ -4,10 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>STRATA - Spatial evidence workbench</title>
+  <link rel="icon" type="image/png" href="/static/strata-icon.png">
   <link rel="stylesheet" href="/static/project.css">
 </head>
 <body>
-  <header><strong>STRATA</strong><span>Spatial evidence workbench</span><a href="/demo">Open synthetic demo</a></header>
+  <header class="project-topbar">
+    <div class="brand-lockup"><img class="app-icon" src="/static/strata-icon.png" alt="" width="40" height="40"><div class="brand"><strong>STRATA</strong><span>Spatial evidence workbench</span></div></div>
+    <nav class="topbar-actions" aria-label="Workbench controls">
+      <span class="boundary-chip">Local project</span>
+      <a href="/demo">Synthetic demo</a>
+      <label class="theme-label">Theme <select id="theme-select"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <a class="update-pill" id="update-pill" href="https://thehiddencanopy.com/downloads.html#strata" aria-label="Update availability" hidden>Update</a>
+    </nav>
+  </header>
   <main>
     <p id="status" role="status" aria-live="polite">Loading local project...</p>
     <section id="project" hidden>
@@ -30,5 +39,7 @@
     </section>
   </main>
   <script src="/static/project.js"></script>
+  <script src="/static/update-status.js"></script>
+  <script src="/static/project-chrome.js"></script>
 </body>
 </html>

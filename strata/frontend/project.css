@@ -1,10 +1,25 @@
-:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; --accent: #9a5d37; --border: #938173; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 body { margin: 0; }
-header { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; border-bottom: 1px solid GrayText; padding: 1rem; }
-header a { margin-inline-start: auto; }
+.project-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; border-bottom: 1px solid var(--border); padding: .75rem 1rem; background: Canvas; position: sticky; top: 0; z-index: 2; }
+.brand { display: grid; gap: .1rem; }
+.brand strong { letter-spacing: .16em; }
+.brand span { font-size: .82rem; color: GrayText; }
+.topbar-actions { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+.topbar-actions a, .topbar-actions select { min-height: 2.5rem; padding: .55rem; }
+.theme-label { display: flex; gap: .35rem; align-items: center; }
+.boundary-chip, .update-pill { border: 1px solid var(--border); border-radius: 1.2rem; padding: .45rem .7rem; }
+.update-pill { color: LinkText; }
+[hidden] { display: none !important; }
+a:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 650px) { .project-topbar { position: static; } .topbar-actions { width: 100%; } }
 main { max-width: 68rem; margin: auto; padding: 1rem; }
 form { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
 label { display: grid; gap: .35rem; }
 input, select, button { font: inherit; padding: .5rem; }
 li { margin-block: .75rem; overflow-wrap: anywhere; }
 small { font-weight: normal; }
+
+.brand-lockup { display: flex; align-items: center; gap: .75rem; }
+.app-icon { display: block; object-fit: contain; flex: 0 0 auto; border-radius: 9px; }
