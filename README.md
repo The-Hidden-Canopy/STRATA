@@ -1,5 +1,23 @@
 # STRATA
 
+[English](#english-overview) · [简体中文](#简体中文) · [日本語](#日本語) · [Français](#français)
+
+### English overview
+
+STRATA reconstructs how a place changed over time using maps, photographs, terrain, and historical records. It keeps evidence, assertions, and their provenance separate and exports scenes without relying on a particular renderer.
+
+### 简体中文
+
+STRATA 利用地图、照片、地形和历史档案，重建同一地点在不同时期的面貌。它分别保存证据、陈述及其来源，并可导出不依赖特定渲染器的场景。
+
+### 日本語
+
+STRATA は、地図、写真、地形、歴史資料をもとに、同じ場所が時代とともにどう変化したかを再構成します。証拠、主張、出典を分けて管理し、特定のレンダラーに依存しない形式でシーンを書き出せます。
+
+### Français
+
+STRATA reconstitue l’évolution d’un lieu à partir de cartes, de photographies, de données de terrain et d’archives. Il conserve séparément les preuves, les affirmations et leur provenance, et exporte les scènes sans dépendre d’un moteur de rendu particulier.
+
 STRATA is a local-first, renderer-independent spatial-temporal evidence and reconstruction engine for rebuilding the same physical place across time from maps, photographs, terrain, records, 3D geometry, and historical documents.
 
 The project is designed for open-source, offline work:
